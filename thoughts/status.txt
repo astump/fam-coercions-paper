@@ -1,0 +1,99 @@
+So far we have:
+
+1. sound and complete proof system for subtyping applicatives,
+   without transitivity as a rule.  (Brent)
+
+2. Tree model, where nodes are colored based on their polarity,
+   yielding dual rules for moving functors around in the trees. 
+   Sound and complete with respect to declarative system. (Brent)
+
+   - possibly helpful for exposition in paper
+
+3. sound and complete "almost algorithmic" system (Caden and Aaron)
+
+4. a truly algorithmic system, which is sound and complete with
+   respect to the almost algorithmic one (Ryan and Aaron)
+
+5. a decision procedure for the algorithmic system (Brent)
+
+----------------------------------------------------------------------
+Other things we observed
+
+1. non-uniqueness with nested uses of functors.
+
+   - F A <: F (F A)    [Brent]
+   
+2. other more complex example where there are arrow types between
+   nesting of functors   [Caden]
+
+3. normal forms with one-level types (no nesting of functors) can
+   still have ambiguity, normal-forms-one-level-types.txt    [Aaron]
+----------------------------------------------------------------------
+Conjecture
+
+Normal forms with one-level types that are "functorially nondecreasing"
+have unambiguous typing. [Brent]
+
+   - meaning that for any arrow type of the form F A -> B, B must have
+     one level of F, so either B is F C or it could be F C -> F D, etc.
+
+   - well motivated by the counterexamples
+
+   - possibly defensible for practical use
+
+----------------------------------------------------------------------
+What should we do next?
+
+a. attempt to prove the conjecture [Brent]
+
+b. attempt to assess how restrictive it might be for examples we might
+   want to work.
+
+   - maybe would work with applicative evaluators? [Ryan]
+
+   - DSLs where the semantics is in an applicative [Brent]
+
+c. consider subtyping constraints with existential variables. [Aaron]
+
+    - can you impose any sensible restriction where you still retain
+      uniqueness?
+
+d. "shallow subtyping"  [Ryan]
+
+   - restrict some subtyping rules to try to get uniqueness
+
+   - a paper on functorial subtyping with dependent types
+
+----------------------------------------------------------------------
+Possible coherent papers:
+
+- "Decidable Subtyping for Applicative Functors"
+
+- "A Theory of Applicative Coercions"
+
+Same content: just focused on subtyping system for applicatives.
+
+- the goal is to infer coercions in polymorphically typed programs
+
+- this is a first step
+
+Good exposition, depictions important.
+
+----------------------------------------------------------------------
+Future direction: type inference
+
+- a lot more to do for that
+
+- separate paper
+
+- attempting to study some form of type inference with this subtyping
+
+   - Dunfield-Krishnaswami bidirectional checking [Aaron]
+
+----------------------------------------------------------------------
+Work plan
+
+- create a skeleton draft, add an abstract or intro [Ryan]
+
+- work on it a little as we go
+
