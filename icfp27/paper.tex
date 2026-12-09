@@ -1,0 +1,66 @@
+\documentclass[acmsmall,screen,review]{acmart}
+\usepackage{xcolor}
+\newcommand{\todo}[1]{\textcolor{red}{TODO: #1}}
+
+\title{Subtyping for Programming with Applicative Functors}
+
+\begin{document}
+\begin{abstract}
+  \todo{abstract}
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+\begin{itemize}
+\item Applicative functors are a widely studied and adopted abstraction sitting
+  between functors and monads in generality.
+\item Programming with applicative functors in the Haskell style requires
+careful use of combinators \texttt{<\$>} and \texttt{<*>} to apply pure functions
+to arguments of applicative functor type.
+\item We propose a subtyping system that infers where to put combinators based
+on the types of arguments.
+\item{} [show a couple examples. use Brent's tree diagrams?]
+\end{itemize}
+
+\section{Declarative Subtyping System}
+Here's the system: [rules]
+
+Already we can present a few examples of incoherence. To be very concrete, we
+can show how these end up being incoherent for the usual instance of Applicative
+on the list type.
+\begin{itemize}
+\item non-uniqueness with nested uses of functors, like \texttt{F A <: F (F A)}.
+   
+\item other more complex example where there are arrow types between
+   nesting of functors
+
+\item normal forms with one-level types (no nesting of functors) can
+   still have ambiguity, normal-forms-one-level-types.txt
+\end{itemize}
+
+\section{Algorithmic System}
+\subsection{Subtyping up to an Offset}
+This is the "almost algorithmic" system.
+
+[definition of the judgment 
+
+Prop: it has unique derivations for a fixed offset.
+
+\subsection{Subtyping up to the least offset}
+This is the algorithmic system.
+
+
+\begin{itemize}
+\item Observation: this system derives the same subtypings as the declarative system,
+but it doesn't work for coherence. You cannot prove the eval (reify c) = c lemma.
+\item Prop: It has unique offsets for a given query.
+\item Prop: It has unique derivations.
+\item It is decidable. The algorithm relies on the uniqueness results.
+\end{itemize}
+
+\section{Restrictions For Coherence}
+TODO!
+
+
+\end{document}
