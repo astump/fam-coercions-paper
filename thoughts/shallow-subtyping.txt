@@ -1,0 +1,128 @@
+Note: Shallow Subtyping for Applicative Combinators
+10 December 2026
+Ryan Doenges
+
+"Shallow" subtyping gets rid of "deep" rules like fmap : A <: B |- FA <: FB and
+arr : U <: A, B <: V |- A -> B <: U -> V and tries to do everything with just
+reflexivity, transitivity, and a collection of basic rules that only look at the
+outermost constructors of a type.
+
+## UNARY RULE ##
+The shallow version of our applicative subtyping system looks like this.
+
+               A <: B  B <: C
+--------id    ----------------comp
+ A <: A            A <: C
+
+---------pure    -----------------------ap
+ A <: FA          F(A -> B) <: FA -> FB
+
+It seems easier to analyze than the deep system we've been looking at because
+its only truly inductive rule is comp. The coercions are effectively just words
+over the alphabet {pure, ap}.
+
+This system is too restrictive: it only works with unary functions. The last
+step in the chain (*) of subtypings fails because you cannot work under ->
+in the shallow system.
+
+      Nat -> Nat -> Nat <: F(Nat -> Nat -> Nat) 
+(*)                     <: F Nat -> F(Nat -> Nat) 
+                        </: F Nat -> F Nat -> F Nat
+
+## N-ARY AP RULE ##
+We can make (*) possible while remaining shallow by introducing an n-ary ap
+rule (rule schema, really). Along with id, comp, use these:
+
+---------pure    ---------------------------------------------------apN
+ A <: FA          F(A1 -> ... -> AN -> B) <: FA1 -> ... -> FAN -> B
+
+Then one use of ap2 yields (*):
+
+  F(Nat -> Nat -> Nat) <: F Nat -> F Nat -> F Nat
+
+### Soundness for the N-ary ap system ###
+
+In terms of the original deep subtyping system, pure is just pure and apN
+translates to (guessing)
+
+  ap ; arr id ap ; arr id (arr id ap) ; ... N times
+
+### Coherence for the N-ary ap system ###
+
+I am pretty sure that this system is coherent. As with all shallow systems, the
+derivations are just words. For now imagine -> is an n-ary constructor. We
+classify types according to 5 kinds of prefix: Base, ->, F Base, F->, FF.
+Then looking at the action of the coercions on these prefixes we can construct
+a 5-state DFA that gives a complete account of all the ways you can use pure and
+ap.
+
+F->    -----apN---->  ->
+      <-----pure---   
+ |
+ | 
+ |
+ v
+
+ FF   <----pure-----  FBase  <----pure---- Base
+
+(not depicted: the self loop FF -pure-> FF and all the id self loops.)
+
+The only way for this system to be incoherent is for there to be redundant paths
+between two states that lift to redundant coercions between the same two types.
+But the only place that could happen is in the pure/apN loop or the pure FF
+loop, and both of those loops never return to the same type twice.
+So the system is coherent. To get unique derivations you just need to eliminate
+the comp rule and associate everything in one direction.
+
+
+## MULTIFUNCTORS ##
+This verison uses the "multifunctor" presentation of applicatives as laid out by
+Andreas Abel in this note: 
+
+  https://arxiv.org/pdf/2401.14286
+
+We replace pure (lift0) and ap (lift1) with a rule schema
+
+--------------------------------------------liftN
+ A_1 -> ... -> A_N <: F A_1 -> ... -> F A_N
+
+This _does not derive the same subtyping relation as the previous system_, since
+ap is only rederivable from liftN in the context of the full lambda calculus.
+I think the derivation in Abel looks like
+
+  ap f e = lift2 (\h x. h x) f v
+
+and the lambda term of type (A -> B) -> A -> B is definitely not a definable
+coercion. But I think it's a perfectly good system for programming, if what you
+want is to avoid writing things like
+
+  f <$> a <*> b <*> c
+
+and you're willing to write <*> explicitly when you actually need to use it by
+itself, which seems less common to me.
+
+### Soundness for the multifunctor system ###
+
+In terms of the original deep subtyping system, liftN translates to (guessing)
+
+  pure ; ap ; arr id ap ; arr id (arr id ap) ; ... N times
+
+Comparing this to the interpretation for the N-ary ap system, 
+you can see how liftN can be defined in terms of pure
+and apN but the converse fails.
+
+### Coherence for the multifunctor system ###
+An argument similar to the one given for the N-ary ap system works here. I guess
+the DFA is something like
+
+F (only id self loop)
+
+Nat (only id self loop)
+
+->  ---lift---> ->  (lift is a self loop)
+
+which when you look at the full types is something like
+
+->  ---lift---> ->F  ----lift----> ->FF ---lift---> ->FFF,
+
+so there's clearly no coherence issues here.
