@@ -2,6 +2,7 @@ open import lib
 open import Tp
 open import Decproc
 open import ExtraIntegerLemmas
+open import Dec
 
 infix 5 _<[_]_
 data _<[_]_ : Tp! → ℤ → Tp! → Set where
@@ -207,9 +208,6 @@ algo-uniq' {n ! a ⇒ b} {m ! u ⇒ v} {k}
     (leq-uniq {j1} {negℤ k1} pjk pjk')
 
 ------------------------------------------------------------
-
-Dec : Set → Set
-Dec P = P ⊎ ¬ P
 
 -- Algorithmic subtyping is decidable, that is, given any two types a, b it is decidable
 -- whether there exists some integer k such that  a <[ k ] b.  The proof is by induction on

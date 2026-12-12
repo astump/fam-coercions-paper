@@ -50,6 +50,11 @@ L≡++ {x ! T1 ⇒ T2} {y !N} e = ⊥-elim (¬⇒iterN{x}{suc y} e)
 L≡++ {x ! T1 ⇒ T2} {y ! T1' ⇒ T2'} e with iterL⇒-inj{x}{suc y} e 
 L≡++ {x ! T1 ⇒ T2} {y ! T1' ⇒ T2'} e | refl , e2 , e3 rewrite ⟦⟧inj{T1}{T1'} e2 | ⟦⟧inj{T2}{T2'} e3 = refl
 
+⟦⟪⟫⟧ : (T : Tp) → ⟦ ⟪ T ⟫ ⟧ ≡ T
+⟦⟪⟫⟧ N = refl
+⟦⟪⟫⟧ (L T) = trans (⟦⟧++ {⟪ T ⟫}) (cong L_ (⟦⟪⟫⟧ T))
+⟦⟪⟫⟧ (T₁ ⇒ T₂) = cong2 _⇒_ (⟦⟪⟫⟧ T₁) (⟦⟪⟫⟧ T₂)
+
 infix 6 ⊨_<_]_
 
 ⊨_<_]_ : Tp! → ℤ → Tp! → Set
